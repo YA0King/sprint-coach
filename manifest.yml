@@ -1,0 +1,84 @@
+modules:
+  jira:projectPage:
+    - key: sprint-coach-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Sprint Coach
+  jira:issuePanel:
+    - key: sprint-coach-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Sprint Coach
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: sprint-coach-mcp
+      name: Sprint Coach MCP
+      tools:
+        - get-sprint-health
+        - get-issue-quality
+  action:
+    - key: get-sprint-health
+      name: Get sprint health
+      function: sprintHealthAction
+      actionVerb: GET
+      description: >
+        Summarise the health of the current open sprint in a Jira project:
+        completion, unestimated and blocked issues, stale work, scope creep and
+        workload balance. Use it when someone asks how a sprint is going or what
+        is at risk.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example SCRUM. Leave empty to use every open
+            sprint.
+    - key: get-issue-quality
+      name: Get issue quality score
+      function: issueQualityAction
+      actionVerb: GET
+      description: >
+        Score a Jira issue on readiness: description, acceptance criteria, story
+        points, assignee, priority, labels and links. Use it when someone asks
+        whether an issue is well written or ready for work.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example SCRUM-123.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: sprintHealthAction
+      handler: index.getSprintHealth
+    - key: issueQualityAction
+      handler: index.getIssueQuality
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:me
+    - read:jira-user
+app:
+  id: ari:cloud:ecosystem::app/8821b297-bec7-4631-9688-8a9f449aab4f
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: scoach
+    description: Sprint health and issue quality checks for Jira
+    keywords:
+      - sprint-health
+      - issue-quality
+
+# NOTE: app.id above is a placeholder UUID. After `forge login`, run
+# `forge register` to replace it with the real app id, then `forge deploy`.
+# app.rovo metadata is included now because it becomes mandatory for
+# rovo:mcp apps on 5 January 2027.
